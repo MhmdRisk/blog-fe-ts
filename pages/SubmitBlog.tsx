@@ -63,10 +63,26 @@ const SubmitBlog = () => {
       formData.append('content', content);
       formData.append('author', author);
       
-      const key = import.meta.env.API_HANDSHAKE_KEY;
+      const key = (import.meta as any).env.API_HANDSHAKE_KEY;
       const hash = SHA256(key).toString();
       formData.append('hash', hash);
-      
+
+      try {
+        console.log('handshake key:', key);
+        console.log('computed hash:', hash);
+        const formEntries: Record<string, any> = {};
+        formData.forEach((value, key) => {
+          if (value instanceof File) {
+            formEntries[key] = { name: value.name, size: value.size, type: value.type };
+          } else {
+            formEntries[key] = value;
+          }
+        });
+        console.log('formData entries:', formEntries);
+      } catch (e) {
+        console.warn('Error logging formData', e);
+      }
+
       if (image) {
         formData.append('image', image);
       }
